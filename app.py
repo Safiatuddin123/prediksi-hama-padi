@@ -12,7 +12,7 @@ st.set_page_config(
 # Judul dan Deskripsi Aplikasi
 st.title("🌾 Sistem Deteksi Dini Risiko Serangan Hama Tanaman Padi")
 st.markdown("""
-Aplikasi berbasis **Machine Learning (Random Forest)** untuk memprediksi potensi serangan hama 
+Aplikasi berbasis **Machine Learning (Random Forest)** untuk memprediksi keberadaan hama 
 **Wereng Batang Cokelat (*Brown Planthopper*)** berdasarkan parameter kondisi lingkungan pertanian.
 """)
 st.divider()
@@ -46,7 +46,7 @@ with col2:
 st.write("")
 
 # Tombol Eksekusi Prediksi
-if st.button("🔍 Prediksi Potensi Serangan Hama", use_container_width=True, type="primary"):
+if st.button("🔍 Prediksi Keberadaan Wereng", use_container_width=True, type="primary"):
     # Susun DataFrame sesuai persis dengan kolom saat training di Colab
     input_data = pd.DataFrame([{
         "MaxT": suhu_max,
@@ -59,20 +59,22 @@ if st.button("🔍 Prediksi Potensi Serangan Hama", use_container_width=True, ty
 
     # Melakukan Prediksi
     hasil_prediksi = model.predict(input_data)[0]
-    probabilitas = model.predict_proba(input_data)[0]
-    potensi_persen = probabilitas[1] * 100
+    skor = model.predict_proba(input_data)[0][1] * 100
 
     st.divider()
-    st.subheader("📋 Hasil Analisis Prediksi")
+    st.subheader("📋 Hasil Prediksi")
 
     if hasil_prediksi == 1:
-        st.error(f"⚠️ **WASPADA! TERDETEKSI POTENSI SERANGAN HAMA WERENG (BROWN PLANTHOPPER)**")
-        st.metric(label="Tingkat Probabilitas Serangan", value=f"{potensi_persen:.2f}%", delta="Risiko Tinggi", delta_color="inverse")
-        st.info("💡 **Rekomendasi Tindakan:** Lakukan pemantauan intensif pada pangkal batang padi, atur pengairan berselang (intermittent), dan siapkan pengendalian hayati atau pestisida sesuai ambang kendali.")
+        st.warning("⚠️ **Model memperkirakan wereng batang cokelat ADA pada pengamatan berikutnya.**")
+        st.info("💡 **Saran:** Periksa pangkal batang padi di lapangan. Tentukan tindakan "
+                "berdasarkan hasil pengamatan dan ambang kendali, bukan dari prediksi ini saja.")
     else:
-        st.success(f"✅ **AMAN / TIDAK TERDETEKSI POTENSI SERANGAN HAMA WERENG**")
-        st.metric(label="Tingkat Probabilitas Serangan", value=f"{potensi_persen:.2f}%", delta="Kondisi Aman", delta_color="normal")
-        st.info("💡 **Rekomendasi Tindakan:** Kondisi lingkungan saat ini relatif aman dari ledakan populasi wereng. Tetap jaga kebersihan pematang sawah dan pemupukan berimbang.")
+        st.success("✅ **Model memperkirakan wereng batang cokelat TIDAK ADA pada pengamatan berikutnya.**")
+        st.info("💡 **Saran:** Tetap lakukan pemantauan rutin karena prediksi bisa keliru.")
+
+    st.metric(label="Skor model untuk kelas 'ada wereng'", value=f"{skor:.2f}%")
+    st.caption("Skor belum dikalibrasi, jadi bukan peluang pasti. Model dilatih dengan data India "
+               "dan belum divalidasi untuk Indonesia.")
 
 # Footer Identitas Mahasiswa
 st.divider()
