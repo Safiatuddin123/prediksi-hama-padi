@@ -1,39 +1,32 @@
-"""Latih ulang model wereng cokelat. Jalankan: python train.py (RICE.csv satu folder)."""
+"""Latih ulang model wereng: python train.py (RICE.csv satu folder)."""
+from pathlib import Path
 import joblib
-import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import classification_report, confusion_matrix
+from data_prep import FITUR, bagi_data
 
-FITUR = ["MaxT", "MinT", "RH1(%)", "RH2(%)", "RF(mm)", "WS(kmph)"]
-KELOMPOK = ["Location", "Collection Type"]
-WAKTU = ["Observation Year", "Standard Week"]
+FOLDER = Path(__file__).resolve().parent
 
-# 1. Ambil HANYA baris wereng cokelat
-data = pd.read_csv("RICE.csv")
-data = data[data["PEST NAME"] == "Brownplanthopper"]
 
-# 2. Urutkan, lalu ambil nilai hama pada pengamatan berikutnya di kelompok yang sama
-data = data.sort_values(KELOMPOK + WAKTU).copy()
-berikutnya = data.groupby(KELOMPOK)["Pest Value"].shift(-1)
-data["target"] = (berikutnya > 0).astype(int)
-data = data[berikutnya.notna()].dropna(subset=FITUR)  # baris terakhir tak punya target
+def main():
+    latih, uji = bagi_data(FOLDER / "RICE.csv")
+    model = RandomForestClassifier(
+        n_estimators=400, max_features="sqrt", min_samples_leaf=2,
+        class_weight="balanced", random_state=42,
+    )
+    model.fit(latih[FITUR], latih["target"])
+    prediksi = model.predict(uji[FITUR])
+    print("Data latih:", len(latih), "| Data uji:", len(uji))
+    print("Confusion matrix (baris aktual, kolom prediksi):")
+    print(confusion_matrix(uji["target"], prediksi, labels=[0, 1]))
+    print(classification_report(uji["target"], prediksi, labels=[0, 1],
+                                target_names=["Negatif", "Positif"],
+                                digits=4, zero_division=0))
+    print("Feature importance:")
+    for nama, nilai in zip(FITUR, model.feature_importances_):
+        print(f"{nama}: {nilai:.4f}")
+    joblib.dump(model, FOLDER / "model_prediksi_wereng.pkl", compress=3)
 
-# 3. Bagi berdasarkan waktu: latih s.d. 2009, uji setelahnya
-latih = data[data["Observation Year"] <= 2009]
-uji = data[data["Observation Year"] > 2009]
 
-# 4. Latih model
-model = RandomForestClassifier(
-    n_estimators=400, max_features="sqrt", min_samples_leaf=2,
-    class_weight="balanced", random_state=42,
-)
-model.fit(latih[FITUR], latih["target"])
-
-# 5. Evaluasi dan simpan
-prediksi = model.predict(uji[FITUR])
-print("Data latih:", len(latih), "| Data uji:", len(uji))
-print(confusion_matrix(uji["target"], prediksi))
-print(classification_report(uji["target"], prediksi, digits=4))
-for nama, nilai in zip(FITUR, model.feature_importances_):
-    print(f"{nama}: {nilai:.4f}")
-joblib.dump(model, "model_prediksi_wereng.pkl", compress=3)
+if __name__ == "__main__":
+    main()

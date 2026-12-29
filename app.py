@@ -10,7 +10,7 @@ from sklearn.metrics import (
 )
 
 FOLDER = Path(__file__).resolve().parent
-FITUR = ["MaxT", "MinT", "RH1(%)", "RH2(%)", "RF(mm)", "WS(kmph)"]
+from data_prep import FITUR, bagi_data, BATAS_TAHUN
 
 # Konfigurasi Halaman Web
 st.set_page_config(
@@ -107,27 +107,16 @@ except Exception as e:
 
 menu = st.radio("", ["Prediksi Wereng", "Lihat Dataset", "Evaluasi Model"], horizontal=True)
 
-# Gunakan pembagian dan target yang sama dengan train.py.
+# Pengolahan data sama dengan train.py.
 @st.cache_data
 def evaluasi_model(waktu_csv, waktu_model, _model):
-    data = pd.read_csv(FOLDER / "RICE.csv")
-    data = data[data["PEST NAME"] == "Brownplanthopper"]
-    kelompok = ["Location", "Collection Type"]
-    waktu = ["Observation Year", "Standard Week"]
-    data = data.sort_values(kelompok + waktu).copy()
-    berikutnya = data.groupby(kelompok)["Pest Value"].shift(-1)
-    data["target"] = (berikutnya > 0).astype(int)
-    data = data[berikutnya.notna()].dropna(subset=FITUR)
-    uji = data[data["Observation Year"] > 2009]
-    if uji.empty:
-        raise ValueError("Data uji setelah tahun 2009 tidak tersedia.")
+    _, uji = bagi_data(FOLDER / "RICE.csv")
     prediksi = _model.predict(uji[FITUR])
     return uji["target"].to_numpy(), prediksi
 
-
 if menu == "Evaluasi Model":
     st.subheader("Evaluasi Random Forest")
-    st.caption("Evaluasi menggunakan data setelah tahun 2009, sesuai pembagian di train.py.")
+    st.caption(f"Data uji dimulai setelah {BATAS_TAHUN}. Data latih hanya memakai target sampai tahun tersebut.")
     try:
         nama_fitur = list(model.feature_names_in_)
         importance = pd.Series(model.feature_importances_, index=nama_fitur).sort_values()
