@@ -43,17 +43,23 @@ h1, h2, h3 { color: #234d36 !important; }
     margin: 1.5rem auto 2rem;
     max-width: 1200px;
 }
-[data-testid="stSidebar"] [role="radiogroup"] { gap: 8px; }
+[data-testid="stSidebar"] [role="radiogroup"] {
+    display: flex; flex-direction: column; align-items: stretch;
+    gap: 10px; width: 100%;
+}
 [data-testid="stSidebar"] [role="radiogroup"] label {
-    width: 100%; padding: 12px 14px; border-radius: 10px;
-    background: transparent; border: 1px solid transparent;
+    display: flex; align-items: center; box-sizing: border-box;
+    width: 100%; min-height: 52px; padding: 12px 14px;
+    border-radius: 12px; background: #f5fbf2;
+    border: 1px solid #c5ddc3;
+    box-shadow: 0 2px 6px rgba(45, 91, 56, 0.08);
 }
 [data-testid="stSidebar"] [role="radiogroup"] label:hover {
-    background: #e7f4e5;
+    background: #e6f5e2; border-color: #8cbb92;
 }
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
-    background: #f8fff6; border-color: #c2ddc3;
-    box-shadow: 0 2px 7px rgba(45, 91, 56, 0.09);
+    background: #d1ebd0; border: 1px solid #75ad80;
+    box-shadow: 0 3px 8px rgba(45, 91, 56, 0.13);
     color: #245b37; font-weight: 600;
 }
 [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {
@@ -104,7 +110,8 @@ if menu == "Prediksi Wereng":
         .padi-banner {{
             position: relative;
             width: 100%;
-            aspect-ratio: 16 / 9;
+            max-width: 640px;
+            height: clamp(140px, 22vw, 210px);
             overflow: hidden;
             border-radius: 12px;
             background: url("data:image/jpeg;base64,{gambar_base64}") center / cover no-repeat;
@@ -115,7 +122,7 @@ if menu == "Prediksi Wereng":
             bottom: 0;
             left: 0;
             right: 0;
-            min-height: 42%;
+            min-height: 44%;
             display: flex;
             align-items: flex-end;
             padding: clamp(14px, 3vw, 26px);
@@ -126,7 +133,7 @@ if menu == "Prediksi Wereng":
         }}
         .padi-banner-title {{
             color: white;
-            font-size: clamp(18px, 3.5vw, 34px);
+            font-size: clamp(16px, 2.1vw, 24px);
             font-weight: 700;
             line-height: 1.18;
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
