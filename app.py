@@ -28,6 +28,23 @@ except Exception as e:
     st.error(f"Gagal memuat model: {e}. Pastikan file 'model_prediksi_wereng.pkl' berada di folder yang sama.")
     st.stop()
 
+# Menu di Panel Kiri
+with st.sidebar:
+    st.header("🌾 Menu")
+    menu = st.radio("Pilih Halaman:", ["Prediksi Wereng", "Lihat Dataset"])
+
+if menu == "Lihat Dataset":
+    st.subheader("📋 Dataset Wereng Batang Cokelat")
+    try:
+        df = pd.read_csv("RICE.csv")
+        df_wereng = df[df["PEST NAME"] == "Brownplanthopper"]
+        st.write("Total data wereng coklat:", len(df_wereng), "baris")
+        st.dataframe(df_wereng.head(100))
+    except Exception as e:
+        st.warning(f"Dataset tidak bisa ditampilkan: {e}")
+    st.stop()
+
+    
 # Form Input Parameter Lingkungan
 st.subheader("📊 Masukkan Data Kondisi Lingkungan")
 
