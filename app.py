@@ -9,6 +9,31 @@ st.set_page_config(
     layout="centered"
 )
 
+st.markdown("""
+<style>
+.stApp { background-color: #eef6e0; }
+h1, h2, h3 { color: #1b4d1f !important; }
+.stButton > button {
+    background-color: #2e7d32;
+    color: white;
+    border-radius: 20px;
+    border: none;
+    padding: 10px 28px;
+    font-weight: bold;
+}
+.stButton > button:hover { background-color: #1b4d1f; color: white; }
+div[role="radiogroup"] label {
+    background-color: #dcedc0;
+    padding: 8px 20px;
+    border-radius: 20px;
+    margin-right: 10px;
+}
+</style>
+""", unsafe_allow_html=True)
+
+st.image("padi.jpeg", use_container_width=True)
+
+
 # Judul dan Deskripsi Aplikasi
 st.title("🌾 Sistem Deteksi Dini Risiko Serangan Hama Tanaman Padi")
 st.markdown("""
@@ -16,6 +41,7 @@ Aplikasi berbasis **Machine Learning (Random Forest)** untuk memprediksi keberad
 **Wereng Batang Cokelat (*Brown Planthopper*)** berdasarkan parameter kondisi lingkungan pertanian.
 """)
 st.divider()
+st.image("wereng.jpeg", width=250)
 
 # Memuat Model yang Sudah Dilatih
 @st.cache_resource
@@ -28,10 +54,7 @@ except Exception as e:
     st.error(f"Gagal memuat model: {e}. Pastikan file 'model_prediksi_wereng.pkl' berada di folder yang sama.")
     st.stop()
 
-# Menu di Panel Kiri
-with st.sidebar:
-    st.header("🌾 Menu")
-    menu = st.radio("Pilih Halaman:", ["Prediksi Wereng", "Lihat Dataset"])
+menu = st.radio("", ["Prediksi Wereng", "Lihat Dataset"], horizontal=True)
 
 if menu == "Lihat Dataset":
     st.subheader("📋 Dataset Wereng Batang Cokelat")
@@ -44,7 +67,7 @@ if menu == "Lihat Dataset":
         st.warning(f"Dataset tidak bisa ditampilkan: {e}")
     st.stop()
 
-    
+
 # Form Input Parameter Lingkungan
 st.subheader("📊 Masukkan Data Kondisi Lingkungan")
 
