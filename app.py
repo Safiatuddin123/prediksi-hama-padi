@@ -1,5 +1,4 @@
 import streamlit as st
-import base64
 import pandas as pd
 import joblib
 
@@ -32,51 +31,17 @@ div[role="radiogroup"] label {
 </style>
 """, unsafe_allow_html=True)
 
-def img64(nama):
-    with open(nama, "rb") as f:
-        return base64.b64encode(f.read()).decode()
+st.image("padi.jpeg", use_container_width=True)
 
-padi = img64("padi.jpeg")
-wereng = img64("wereng.jpeg")
 
-st.markdown(f"""
-<style>
-.sampul {{
-    height: 280px;
-    border-radius: 0 0 24px 24px;
-    background-image: url("data:image/jpeg;base64,{{padi}}");
-    background-size: cover;
-    background-position: center;
-    -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
-}}
-.kepala {{
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-top: -90px;
-    padding: 0 10px;
-    position: relative;
-}}
-.kepala h1 {{ font-size: 34px; line-height: 1.15; margin: 0; max-width: 70%; }}
-.kepala p {{ color: #444; margin-top: 8px; max-width: 70%; }}
-.profil {{
-    width: 150px; height: 150px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 6px solid #eef6e0;
-    flex-shrink: 0;
-}}
-</style>
-<div class="sampul"></div>
-<div class="kepala">
-  <div>
-    <h1>🌾 Sistem Deteksi Dini Risiko Serangan Hama Tanaman Padi</h1>
-    <p>Aplikasi berbasis Machine Learning (Random Forest) untuk memprediksi keberadaan hama Wereng Batang Cokelat (Brown Planthopper) berdasarkan parameter kondisi lingkungan pertanian.</p>
-  </div>
-  <img class="profil" src="data:image/jpeg;base64,{{wereng}}">
-</div>
-""", unsafe_allow_html=True)
+# Judul dan Deskripsi Aplikasi
+st.title("🌾 Sistem Deteksi Dini Risiko Serangan Hama Tanaman Padi")
+st.markdown("""
+Aplikasi berbasis **Machine Learning (Random Forest)** untuk memprediksi keberadaan hama 
+**Wereng Batang Cokelat (*Brown Planthopper*)** berdasarkan parameter kondisi lingkungan pertanian.
+""")
+st.divider()
+st.image("wereng.jpeg", width=250)
 
 # Memuat Model yang Sudah Dilatih
 @st.cache_resource
