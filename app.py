@@ -166,13 +166,26 @@ if menu == "Lihat Dataset":
     st.subheader("📋 Dataset Wereng Batang Cokelat")
     try:
         df = pd.read_csv(FOLDER / "RICE.csv")
-        df_wereng = df[df["PEST NAME"] == "Brownplanthopper"]
-        st.write("Total data wereng coklat:", len(df_wereng), "baris")
-        st.dataframe(df_wereng.head(100))
+        df_wereng = df[df["PEST NAME"] == "Brownplanthopper"].copy()
+        latih, uji = bagi_data(FOLDER / "RICE.csv")
+        ringkasan = st.columns(4)
+        ringkasan[0].metric("Data wereng", f"{len(df_wereng):,}".replace(",", "."))
+        ringkasan[1].metric("Data latih", f"{len(latih):,}".replace(",", "."))
+        ringkasan[2].metric("Data uji", f"{len(uji):,}".replace(",", "."))
+        ringkasan[3].metric("Fitur input", len(FITUR))
+        st.caption("Sumber data India. Data latih dan uji dihitung setelah pengolahan target "
+                   "dan pembagian berdasarkan tahun.")
+        dikeluarkan = len(df_wereng) - len(latih) - len(uji)
+        st.caption(f"{dikeluarkan} baris tidak digunakan untuk pelatihan atau pengujian "
+                   "karena tidak memenuhi syarat pengolahan data.")
+        st.markdown("### Tabel Data Wereng")
+        tabel = df_wereng.reset_index(drop=True)
+        tabel.index = tabel.index + 1
+        tabel.index.name = "No."
+        st.dataframe(tabel, use_container_width=True)
     except Exception as e:
         st.warning(f"Dataset tidak bisa ditampilkan: {e}")
     st.stop()
-
 
 # Form Input Parameter Lingkungan
 st.subheader("📊 Masukkan Data Kondisi Lingkungan")
