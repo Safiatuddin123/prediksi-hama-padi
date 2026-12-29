@@ -23,24 +23,55 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-.stApp { background-color: #fff3e3; color: #493321; }
-[data-testid="stSidebar"] { background-color: #f3dec4; border-right: 1px solid #e3c8a9; }
-[data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: #56351f !important; }
-h1, h2, h3 { color: #56351f !important; }
+.stApp {
+    background: linear-gradient(145deg, #c6e7cf 0%, #dcefd5 48%, #e9f4df 100%);
+    color: #263e32;
+}
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #d3ebd4, #e5f1dc);
+    border-right: 1px solid #bcd8be;
+}
+[data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3,
+h1, h2, h3 { color: #234d36 !important; }
+[data-testid="stMainBlockContainer"], section.main .block-container {
+    background: #fbfdf9;
+    border: 1px solid #e4eee3;
+    border-radius: 22px;
+    box-shadow: 0 8px 28px rgba(45, 91, 56, 0.12);
+    padding: 2rem 2.4rem;
+    margin: 1.5rem auto 2rem;
+    max-width: 1200px;
+}
 [data-testid="stSidebar"] [role="radiogroup"] { gap: 8px; }
 [data-testid="stSidebar"] [role="radiogroup"] label {
     width: 100%; padding: 12px 14px; border-radius: 10px;
-    background: #f9e9d5; border: 1px solid transparent;
+    background: transparent; border: 1px solid transparent;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+    background: #e7f4e5;
 }
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
-    background: #e9b57d; border-color: #d39759; font-weight: 600;
+    background: #f8fff6; border-color: #c2ddc3;
+    box-shadow: 0 2px 7px rgba(45, 91, 56, 0.09);
+    color: #245b37; font-weight: 600;
 }
-[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child { display: none; }
+[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {
+    width: 0; min-width: 0; opacity: 0; margin: 0; overflow: hidden;
+}
 .stButton > button {
-    background-color: #a95124; color: white; border-radius: 12px;
+    background-color: #388652; color: white; border-radius: 14px;
     border: none; font-weight: 600;
 }
-.stButton > button:hover { background-color: #803b19; color: white; }
+.stButton > button:hover { background-color: #296a3e; color: white; }
+[data-testid="stMetric"], [data-testid="stDataFrame"] {
+    border-radius: 12px;
+}
+@media (max-width: 700px) {
+    [data-testid="stMainBlockContainer"], section.main .block-container {
+        padding: 1rem; margin: 0.5rem;
+    }
+}
 </style>
 """, unsafe_allow_html=True)
 
