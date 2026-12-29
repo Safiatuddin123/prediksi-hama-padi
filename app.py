@@ -3,6 +3,14 @@ import pandas as pd
 import joblib
 import base64
 from pathlib import Path
+import matplotlib.pyplot as plt
+from sklearn.metrics import (
+    ConfusionMatrixDisplay, confusion_matrix, accuracy_score,
+    precision_score, recall_score, f1_score,
+)
+
+FOLDER = Path(__file__).resolve().parent
+FITUR = ["MaxT", "MinT", "RH1(%)", "RH2(%)", "RF(mm)", "WS(kmph)"]
 
 # Konfigurasi Halaman Web
 st.set_page_config(
@@ -34,7 +42,7 @@ div[role="radiogroup"] label {
 """, unsafe_allow_html=True)
 
 # Banner padi landscape dengan judul di bagian bawah
-gambar_padi = Path(__file__).resolve().parent / "padi.jpeg"
+gambar_padi = FOLDER / "padi.jpeg"
 gambar_base64 = base64.b64encode(gambar_padi.read_bytes()).decode("utf-8")
 
 st.markdown(
@@ -84,12 +92,12 @@ Aplikasi berbasis **Machine Learning (Random Forest)** untuk memprediksi keberad
 **Wereng Batang Cokelat (*Brown Planthopper*)** berdasarkan parameter kondisi lingkungan pertanian.
 """)
 st.divider()
-st.image("wereng.jpeg", width=250)
+st.image(str(FOLDER / "wereng.jpeg"), width=250)
 
 # Memuat Model yang Sudah Dilatih
 @st.cache_resource
 def load_model():
-    return joblib.load("model_prediksi_wereng.pkl")
+    return joblib.load(FOLDER / "model_prediksi_wereng.pkl")
 
 try:
     model = load_model()
@@ -97,12 +105,78 @@ except Exception as e:
     st.error(f"Gagal memuat model: {e}. Pastikan file 'model_prediksi_wereng.pkl' berada di folder yang sama.")
     st.stop()
 
-menu = st.radio("", ["Prediksi Wereng", "Lihat Dataset"], horizontal=True)
+menu = st.radio("", ["Prediksi Wereng", "Lihat Dataset", "Evaluasi Model"], horizontal=True)
+
+# Gunakan pembagian dan target yang sama dengan train.py.
+@st.cache_data
+def evaluasi_model(waktu_csv, waktu_model, _model):
+    data = pd.read_csv(FOLDER / "RICE.csv")
+    data = data[data["PEST NAME"] == "Brownplanthopper"]
+    kelompok = ["Location", "Collection Type"]
+    waktu = ["Observation Year", "Standard Week"]
+    data = data.sort_values(kelompok + waktu).copy()
+    berikutnya = data.groupby(kelompok)["Pest Value"].shift(-1)
+    data["target"] = (berikutnya > 0).astype(int)
+    data = data[berikutnya.notna()].dropna(subset=FITUR)
+    uji = data[data["Observation Year"] > 2009]
+    if uji.empty:
+        raise ValueError("Data uji setelah tahun 2009 tidak tersedia.")
+    prediksi = _model.predict(uji[FITUR])
+    return uji["target"].to_numpy(), prediksi
+
+
+if menu == "Evaluasi Model":
+    st.subheader("Evaluasi Random Forest")
+    st.caption("Evaluasi menggunakan data setelah tahun 2009, sesuai pembagian di train.py.")
+    try:
+        nama_fitur = list(model.feature_names_in_)
+        importance = pd.Series(model.feature_importances_, index=nama_fitur).sort_values()
+        st.markdown("### Feature Importance")
+        fig, ax = plt.subplots(figsize=(7, 4))
+        importance.plot.barh(ax=ax, color="steelblue")
+        ax.set_xlabel("Importance")
+        ax.set_ylabel("Variabel")
+        fig.tight_layout()
+        st.pyplot(fig)
+        plt.close(fig)
+        st.caption("Nilai menunjukkan kepentingan relatif fitur dalam model. "
+                   "Nilai ini tidak menunjukkan hubungan sebab-akibat.")
+
+        aktual, prediksi = evaluasi_model(
+            (FOLDER / "RICE.csv").stat().st_mtime_ns,
+            (FOLDER / "model_prediksi_wereng.pkl").stat().st_mtime_ns,
+            model,
+        )
+        st.markdown("### Confusion Matrix")
+        matriks = confusion_matrix(aktual, prediksi, labels=[0, 1])
+        fig, ax = plt.subplots(figsize=(6, 4))
+        ConfusionMatrixDisplay(
+            confusion_matrix=matriks,
+            display_labels=["Negatif", "Positif"],
+        ).plot(ax=ax, cmap="Blues", colorbar=True)
+        ax.set_xlabel("Prediksi")
+        ax.set_ylabel("Data aktual")
+        fig.tight_layout()
+        st.pyplot(fig)
+        plt.close(fig)
+        tn, fp, fn, tp = matriks.ravel()
+        st.caption(f"TN: {tn} | FP: {fp} | FN: {fn} | TP: {tp}")
+        st.markdown("### Ringkasan Evaluasi")
+        kolom = st.columns(3)
+        kolom[0].metric("Accuracy", f"{accuracy_score(aktual, prediksi):.1%}")
+        kolom[1].metric("Precision", f"{precision_score(aktual, prediksi, zero_division=0):.1%}")
+        kolom[2].metric("Recall", f"{recall_score(aktual, prediksi, zero_division=0):.1%}")
+        st.metric("F1-score", f"{f1_score(aktual, prediksi, zero_division=0):.1%}")
+        st.caption("Positif berarti wereng terdeteksi pada pengamatan berikutnya. "
+                   "Hasil ini berasal dari data India dan belum divalidasi di Indonesia.")
+    except Exception as e:
+        st.error(f"Evaluasi gagal ditampilkan: {e}")
+    st.stop()
 
 if menu == "Lihat Dataset":
     st.subheader("📋 Dataset Wereng Batang Cokelat")
     try:
-        df = pd.read_csv("RICE.csv")
+        df = pd.read_csv(FOLDER / "RICE.csv")
         df_wereng = df[df["PEST NAME"] == "Brownplanthopper"]
         st.write("Total data wereng coklat:", len(df_wereng), "baris")
         st.dataframe(df_wereng.head(100))
