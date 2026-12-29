@@ -1,6 +1,8 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import base64
+from pathlib import Path
 
 # Konfigurasi Halaman Web
 st.set_page_config(
@@ -31,11 +33,52 @@ div[role="radiogroup"] label {
 </style>
 """, unsafe_allow_html=True)
 
-st.image("padi.jpeg", use_container_width=True)
+# Banner padi landscape dengan judul di bagian bawah
+gambar_padi = Path(__file__).resolve().parent / "padi.jpeg"
+gambar_base64 = base64.b64encode(gambar_padi.read_bytes()).decode("utf-8")
 
-
-# Judul dan Deskripsi Aplikasi
-st.title("🌾 Sistem Deteksi Dini Risiko Serangan Hama Tanaman Padi")
+st.markdown(
+    f"""
+    <style>
+    .padi-banner {{
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 12px;
+        background: url("data:image/jpeg;base64,{gambar_base64}") center / cover no-repeat;
+        margin-bottom: 16px;
+    }}
+    .padi-banner-bottom {{
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        min-height: 42%;
+        display: flex;
+        align-items: flex-end;
+        padding: clamp(14px, 3vw, 26px);
+        box-sizing: border-box;
+        background: linear-gradient(to bottom, rgba(15, 35, 12, 0.10), rgba(10, 25, 8, 0.72));
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+    }}
+    .padi-banner-title {{
+        color: white;
+        font-size: clamp(18px, 3.5vw, 34px);
+        font-weight: 700;
+        line-height: 1.18;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }}
+    </style>
+    <div class="padi-banner">
+        <div class="padi-banner-bottom">
+            <div class="padi-banner-title">Sistem Deteksi Dini Risiko Serangan Hama Tanaman Padi</div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 st.markdown("""
 Aplikasi berbasis **Machine Learning (Random Forest)** untuk memprediksi keberadaan hama 
 **Wereng Batang Cokelat (*Brown Planthopper*)** berdasarkan parameter kondisi lingkungan pertanian.
@@ -115,7 +158,3 @@ if st.button("🔍 Prediksi Keberadaan Wereng", use_container_width=True, type="
     st.metric(label="Skor model untuk kelas 'ada wereng'", value=f"{skor:.2f}%")
     st.caption("Skor belum dikalibrasi, jadi bukan peluang pasti. Model dilatih dengan data India "
                "dan belum divalidasi untuk Indonesia.")
-
-# Footer Identitas Mahasiswa
-st.divider()
-st.caption("Tugas Individual UAS Rekayasa Perangkat Lunak (RPL) | Safiatuddin")
