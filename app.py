@@ -90,14 +90,13 @@ with st.sidebar:
         "Navigasi utama",
         ["Prediksi Wereng", "Lihat Dataset", "Evaluasi Model"],
         format_func=lambda nama: {
-            "Prediksi Wereng": "🔎  Prediksi Wereng",
-            "Lihat Dataset": "📋  Lihat Dataset",
-            "Evaluasi Model": "📊  Evaluasi Model",
+            "Prediksi Wereng": "Prediksi Wereng",
+            "Lihat Dataset": "Lihat Dataset",
+            "Evaluasi Model": "Evaluasi Model",
         }[nama],
         label_visibility="collapsed",
     )
-    st.divider()
-    st.caption("UAS RPL · Safiatuddin")
+    
 
 if menu == "Prediksi Wereng":
     # Banner padi landscape dengan judul di bagian bawah
@@ -110,7 +109,7 @@ if menu == "Prediksi Wereng":
         .padi-banner {{
             position: relative;
             width: 100%;
-            max-width: 640px;
+            max-width: 100%;
             height: clamp(140px, 22vw, 210px);
             overflow: hidden;
             border-radius: 12px;
@@ -138,6 +137,15 @@ if menu == "Prediksi Wereng":
             line-height: 1.18;
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
         }}
+       
+                    [data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {{
+                    display: none !important;
+                    }}
+                    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {{
+                    background: #e3f0e3 !important;
+                    border: 1px solid #4a7c59 !important;
+                    font-weight: 700 !important;
+                    }}
         </style>
         <div class="padi-banner">
             <div class="padi-banner-bottom">
@@ -179,8 +187,15 @@ if menu == "Evaluasi Model":
         nama_fitur = list(model.feature_names_in_)
         importance = pd.Series(model.feature_importances_, index=nama_fitur).sort_values()
         st.markdown("### Feature Importance")
-        fig, ax = plt.subplots(figsize=(7, 4))
-        importance.plot.barh(ax=ax, color="steelblue")
+        fig, ax = plt.subplots(figsize=(8, 4.2))
+        importance.plot.barh(ax=ax, color="#43a047", edgecolor="#2e7d32")
+        for i, v in enumerate(importance):
+            ax.text(v + 0.005, i, f"{v:.3f}", va="center", fontsize=9)
+        ax.set_xlim(0, importance.max() * 1.18)
+        ax.grid(axis="x", alpha=0.25)
+        ax.set_axisbelow(True)
+        for spine in ["top", "right"]:
+            ax.spines[spine].set_visible(False)
         ax.set_xlabel("Importance")
         ax.set_ylabel("Variabel")
         fig.tight_layout()
