@@ -78,6 +78,14 @@ h1, h2, h3 { color: #234d36 !important; }
         padding: 1rem; margin: 0.5rem;
     }
 }
+div[data-testid="stPyplot"] {
+    max-width: 680px;
+    margin: 0 auto;
+}
+div[data-testid="stPyplot"] img {
+    width: 100%;
+    height: auto;
+}
 </style>
 """, unsafe_allow_html=True)
 
